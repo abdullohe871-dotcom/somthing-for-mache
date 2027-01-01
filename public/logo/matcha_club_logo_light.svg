@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" width="360" height="150" role="img" aria-label="Matcha Club by Mari Wellness">
+  <style>
+    .title {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-weight: 500;
+      font-size: 46px;
+      letter-spacing: 3px;
+      fill: #F6F3EB;
+    }
+    .subtitle {
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 4px;
+      fill: #DDE6CE;
+    }
+  </style>
+  <rect width="360" height="150" fill="none"/>
+  <text x="180" y="58" text-anchor="middle" class="title">MATCHA</text>
+  <text x="180" y="102" text-anchor="middle" class="title">CLUB</text>
+  <line x1="95" y1="114" x2="265" y2="114" stroke="#DDE6CE" stroke-width="1.2" opacity="0.7"/>
+  <text x="180" y="134" text-anchor="middle" class="subtitle">BY MARI WELLNESS</text>
+</svg>

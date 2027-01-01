@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Matcha Club Circular Badge Logo">
+  <circle cx="150" cy="150" r="142" fill="#F6F3EB" stroke="#5E7F35" stroke-width="4"/>
+  <circle cx="150" cy="150" r="130" fill="none" stroke="#1F3017" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="150" y="138" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="40" letter-spacing="2" fill="#1F3017">MATCHA</text>
+  <text x="150" y="180" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="40" letter-spacing="2" fill="#1F3017">CLUB</text>
+  <text x="150" y="210" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11" letter-spacing="3" fill="#5E7F35">BY MARI WELLNESS</text>
+</svg>
