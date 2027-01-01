@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import Image from "next/image";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { CupVisual, type CupLevels } from "./CupVisual";
 import { RotatingBadge } from "./RotatingBadge";
 import { ArrowUpRight } from "./Navbar";
 import { useLanguage } from "./LanguageProvider";
@@ -19,14 +19,44 @@ const SECTION_THEMES = [
   { bg: "#F6F3EB", fg: "#1A2414", dark: false, accent: "#5E7F35" },
 ] as const;
 
-const MOBILE_LEVELS: CupLevels[] = [
-  { berry: 0, milk: 0, matcha: 0, label: 0, finish: 0, tray: 0, whisk: 1 },
-  { berry: 1, milk: 0, matcha: 0, label: 0, finish: 0, tray: 0, whisk: 0 },
-  { berry: 1, milk: 1, matcha: 0, label: 0, finish: 0, tray: 0, whisk: 0 },
-  { berry: 1, milk: 1, matcha: 1, label: 0, finish: 0, tray: 0, whisk: 0 },
-  { berry: 1, milk: 1, matcha: 1, label: 1, finish: 1, tray: 0, whisk: 0 },
-  { berry: 1, milk: 1, matcha: 1, label: 1, finish: 1, tray: 1, whisk: 0 },
-];
+const STAGE_IMAGES = [
+  {
+    src: "/images/premium/hero-strawberry-matcha.webp",
+    alt: "Signature Iced Strawberry Matcha Latte in a crystal glass with condensation",
+    label: "Iced Strawberry Matcha",
+    aspect: "aspect-[3/4]",
+  },
+  {
+    src: "/images/premium/ritual-whisk-ceremony.webp",
+    alt: "Handcrafted stoneware chawan bowl, bamboo chasen whisk and ceremonial matcha powder",
+    label: "Ceremonial Ritual",
+    aspect: "aspect-[3/4]",
+  },
+  {
+    src: "/images/premium/ingredients-strawberry.webp",
+    alt: "Fresh glossy strawberries and ruby house strawberry puree",
+    label: "Fresh Berry Puree",
+    aspect: "aspect-square",
+  },
+  {
+    src: "/images/premium/menu-matcha-tonic.webp",
+    alt: "Sparkling Iced Matcha Yuzu Tonic in fluted crystal glass",
+    label: "Matcha Yuzu Tonic",
+    aspect: "aspect-square",
+  },
+  {
+    src: "/images/premium/signature-bowl.webp",
+    alt: "Healthy wellness matcha breakfast bowl with berries, pistachio crumble and brass spoon",
+    label: "Wellness Bowls",
+    aspect: "aspect-[4/3]",
+  },
+  {
+    src: "/images/premium/hero-strawberry-matcha.webp",
+    alt: "Signature Iced Strawberry Matcha Latte ready to serve",
+    label: "Served Daily",
+    aspect: "aspect-[3/4]",
+  },
+] as const;
 
 function Reveal({
   children,
@@ -119,25 +149,77 @@ function StepDot({
   );
 }
 
-function DesktopStage({ progress }: { progress: MotionValue<number> }) {
-  const whisk = useTransform(progress, [0.06, 0.16], [1, 0]);
-  const berry = useTransform(progress, [0.11, 0.23], [0, 1]);
-  const milk = useTransform(progress, [0.31, 0.43], [0, 1]);
-  const matcha = useTransform(progress, [0.51, 0.63], [0, 1]);
-  const label = useTransform(progress, [0.7, 0.79], [0, 1]);
-  const finish = useTransform(progress, [0.73, 0.82], [0, 1]);
-  const tray = useTransform(progress, [0.88, 0.96], [0, 1]);
+function StageLayer({
+  progress,
+  index,
+}: {
+  progress: MotionValue<number>;
+  index: number;
+}) {
+  const item = STAGE_IMAGES[index];
+  const center = index / 5;
+  const rangeStart = index === 0 ? -0.15 : center - 0.14;
+  const peakStart = index === 0 ? 0 : center - 0.05;
+  const peakEnd = index === 5 ? 1 : center + 0.05;
+  const rangeEnd = index === 5 ? 1.15 : center + 0.14;
 
+  const opacity = useTransform(
+    progress,
+    [rangeStart, peakStart, peakEnd, rangeEnd],
+    index === 0 ? [1, 1, 1, 0] : index === 5 ? [0, 1, 1, 1] : [0, 1, 1, 0]
+  );
+  const scale = useTransform(
+    progress,
+    [rangeStart, center, rangeEnd],
+    [0.94, 1, 1.05]
+  );
+  const y = useTransform(
+    progress,
+    [rangeStart, center, rangeEnd],
+    [22, 0, -18]
+  );
+
+  return (
+    <motion.div
+      style={{ opacity, scale, y }}
+      className="absolute inset-0 flex items-center justify-center p-4"
+    >
+      <div className="studio-frame-dark relative w-full max-w-[420px] overflow-hidden rounded-[36px] border border-white/25 bg-cream/95 xl:max-w-[460px]">
+        <div className="relative aspect-[3/4] w-full overflow-hidden">
+          <Image
+            src={item.src}
+            alt={item.alt}
+            fill
+            sizes="(min-width: 1280px) 460px, 420px"
+            quality={90}
+            priority={index === 0}
+            className="object-cover"
+          />
+          {/* Subtle glass specular highlight */}
+          <div aria-hidden="true" className="glass-sheen pointer-events-none absolute inset-0" />
+          {/* Soft ambient bottom gradient for pill readability */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-forest/45 via-forest/10 to-transparent"
+          />
+          <span className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-forest/55 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-cream backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-matcha-bright" />
+            {item.label}
+          </span>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function DesktopStage({ progress }: { progress: MotionValue<number> }) {
   const ink = useTransform(
     progress,
     [0, 0.195, 0.205, 0.795, 0.805, 1],
     ["#1A2414", "#1A2414", "#F6F3EB", "#F6F3EB", "#1A2414", "#1A2414"]
   );
-
-  const badgeOpacity = useTransform(tray, [0.25, 0.9], [0, 1]);
-  const badgeScale = useTransform(tray, [0.25, 1], [0.7, 1]);
-
-  const levels: CupLevels = { berry, milk, matcha, label, finish, tray, whisk };
+  const badgeOpacity = useTransform(progress, [0.88, 0.96], [0, 1]);
+  const badgeScale = useTransform(progress, [0.88, 1], [0.75, 1]);
 
   return (
     <div
@@ -146,7 +228,7 @@ function DesktopStage({ progress }: { progress: MotionValue<number> }) {
     >
       <div className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-center">
         {/* Decorative rotating orbit */}
-        <div className="absolute left-1/2 top-1/2 aspect-square w-[min(40vw,600px)] -translate-x-1/2 -translate-y-1/2">
+        <div className="absolute left-1/2 top-1/2 aspect-square w-[min(42vw,620px)] -translate-x-1/2 -translate-y-1/2">
           <svg viewBox="0 0 600 600" className="h-full w-full animate-spin-slower">
             <motion.circle
               cx="300"
@@ -161,24 +243,32 @@ function DesktopStage({ progress }: { progress: MotionValue<number> }) {
             <motion.circle
               cx="300"
               cy="300"
-              r="226"
+              r="238"
               fill="none"
               stroke={ink}
-              strokeOpacity="0.08"
+              strokeOpacity="0.09"
               strokeWidth="1"
             />
           </svg>
         </div>
 
-        {/* The cup */}
-        <div className="relative w-[min(43vw,560px)] translate-y-1">
-          <CupVisual levels={levels} ink={ink} />
+        {/* Soft studio ground ambient shadow */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-[10%] left-1/2 h-14 w-[320px] -translate-x-1/2 rounded-full bg-forest/20 blur-2xl"
+        />
+
+        {/* Scroll-linked 3D studio renders */}
+        <div className="animate-float relative h-[min(78vh,650px)] w-[min(44vw,520px)]">
+          {STAGE_IMAGES.map((_, index) => (
+            <StageLayer key={index} progress={progress} index={index} />
+          ))}
         </div>
 
         {/* Rotating circular badge (finale) */}
         <motion.div
           style={{ opacity: badgeOpacity, scale: badgeScale }}
-          className="absolute right-[4%] top-[12%] w-28 text-forest xl:w-36"
+          className="absolute right-[5%] top-[10%] z-30 w-28 text-forest xl:w-32"
         >
           <RotatingBadge />
         </motion.div>
@@ -220,7 +310,7 @@ export function ScrollStory() {
           <div className="relative z-10 flex w-full flex-col px-5 pb-20 pt-20 sm:px-10 sm:pb-16 sm:pt-28 lg:w-1/2 lg:py-24 lg:pl-[6vw] lg:pr-8 xl:pl-[7.5vw] xl:pr-12">
             <div className="mx-auto w-full max-w-[620px] lg:mx-0">
               <Reveal>
-                <span className="inline-flex items-center gap-2 rounded-full border border-forest/20 bg-white/55 px-3.5 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-forest backdrop-blur-sm sm:gap-2.5 sm:px-4 sm:py-2 sm:text-[11px] sm:tracking-[0.24em]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-forest/20 bg-white/60 px-3.5 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-forest backdrop-blur-sm sm:gap-2.5 sm:px-4 sm:py-2 sm:text-[11px] sm:tracking-[0.24em]">
                   <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-matcha" />
                   {t.hero.badge}
                 </span>
@@ -280,15 +370,34 @@ export function ScrollStory() {
               </Reveal>
             </div>
 
-            {/* Mobile hero cup — sized so headline, CTAs & cup read cleanly on phones */}
+            {/* Mobile Hero 3D Studio Render */}
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.94 }}
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.75, ease: EASE }}
-              className="animate-float mx-auto mt-6 w-[min(56vw,210px)] sm:mt-10 sm:w-[min(60vw,280px)] lg:hidden"
+              className="studio-frame animate-float relative mx-auto mt-7 w-[min(78vw,290px)] overflow-hidden rounded-[28px] border border-white/65 bg-cream sm:mt-10 sm:w-[min(64vw,340px)] lg:hidden"
             >
-              <CupVisual levels={MOBILE_LEVELS[0]} ink={SECTION_THEMES[0].fg} />
+              <div className="relative aspect-[3/4] w-full overflow-hidden">
+                <Image
+                  src={STAGE_IMAGES[0].src}
+                  alt={STAGE_IMAGES[0].alt}
+                  fill
+                  sizes="(max-width: 640px) 78vw, 340px"
+                  quality={90}
+                  priority
+                  className="object-cover"
+                />
+                <div aria-hidden="true" className="glass-sheen pointer-events-none absolute inset-0" />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-forest/45 to-transparent"
+                />
+                <span className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-forest/60 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-cream backdrop-blur-md">
+                  <span className="h-1.5 w-1.5 rounded-full bg-matcha-bright" />
+                  {STAGE_IMAGES[0].label}
+                </span>
+              </div>
             </motion.div>
           </div>
         </section>
@@ -299,6 +408,7 @@ export function ScrollStory() {
           const theme = SECTION_THEMES[sectionIndex];
           const number = `0${sectionIndex}`;
           const isFinale = sectionIndex === 5;
+          const visual = STAGE_IMAGES[sectionIndex];
 
           return (
             <section
@@ -336,17 +446,33 @@ export function ScrollStory() {
                     </div>
                   </div>
 
-                  {/* Mobile stage illustration */}
+                  {/* Mobile 3D Studio Visual */}
                   <motion.div
-                    initial={{ opacity: 0, y: 20, scale: 0.94 }}
+                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
                     whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true, amount: 0.25 }}
+                    viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.75, ease: EASE }}
-                    className="relative mx-auto mb-6 w-[min(56vw,215px)] sm:mb-8 sm:w-[min(60vw,260px)] lg:hidden"
+                    className={`relative mx-auto mb-6 w-[min(78vw,300px)] sm:mb-8 sm:w-[min(64vw,340px)] lg:hidden`}
                   >
-                    <CupVisual levels={MOBILE_LEVELS[sectionIndex]} ink={theme.fg} />
+                    <div
+                      className={`${
+                        theme.dark ? "studio-frame-dark border-white/20" : "studio-frame border-white/60"
+                      } relative overflow-hidden rounded-[26px] border bg-cream`}
+                    >
+                      <div className={`relative ${visual.aspect} w-full overflow-hidden`}>
+                        <Image
+                          src={visual.src}
+                          alt={visual.alt}
+                          fill
+                          sizes="(max-width: 640px) 78vw, 340px"
+                          quality={84}
+                          className="object-cover"
+                        />
+                        <div aria-hidden="true" className="glass-sheen pointer-events-none absolute inset-0" />
+                      </div>
+                    </div>
                     {isFinale && (
-                      <div className="absolute -right-3 -top-2 w-16 text-forest sm:-right-4 sm:top-0 sm:w-20">
+                      <div className="absolute -right-3 -top-3 z-20 w-16 text-forest sm:-right-4 sm:top-0 sm:w-20">
                         <RotatingBadge />
                       </div>
                     )}

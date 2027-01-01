@@ -1,11 +1,39 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { useLanguage } from "./LanguageProvider";
 import { LINKS } from "@/lib/data";
 import { ArrowUpRight } from "./Navbar";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const MENU_MEDIA = [
+  {
+    src: "/images/premium/hero-strawberry-matcha.webp",
+    alt: "Iced Strawberry Matcha Latte",
+  },
+  {
+    src: "/images/premium/menu-matcha-tonic.webp",
+    alt: "Layered iced matcha drink in fluted crystal glass",
+  },
+  {
+    src: "/images/premium/ritual-whisk-ceremony.webp",
+    alt: "Classic ceremonial matcha in stoneware chawan with bamboo chasen",
+  },
+  {
+    src: "/images/premium/signature-bowl.webp",
+    alt: "Healthy wellness matcha breakfast bowl with berries and granola",
+  },
+  {
+    src: "/images/premium/menu-matcha-dessert.webp",
+    alt: "Ceremonial Matcha Basque cheesecake on handmade stoneware plate",
+  },
+  {
+    src: "/images/premium/ingredients-strawberry.webp",
+    alt: "Fresh glossy strawberries and ruby berry puree",
+  },
+] as const;
 
 export function MenuStrip() {
   const { t } = useLanguage();
@@ -62,70 +90,88 @@ export function MenuStrip() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-3 sm:mt-12 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {t.menu.items.map((item, index) => {
             const featured = index === 0;
+            const media = MENU_MEDIA[index % MENU_MEDIA.length];
+
             return (
               <motion.article
                 key={item.name}
                 initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.18 }}
                 transition={{ duration: 0.6, delay: (index % 3) * 0.06, ease: EASE }}
                 whileHover={{ y: -6 }}
-                className={`group relative flex min-h-0 flex-col overflow-hidden rounded-[22px] border p-5 transition-colors duration-300 sm:rounded-[26px] md:min-h-[232px] md:p-7 ${
+                className={`menu-card-depth group relative flex flex-col overflow-hidden rounded-[24px] border transition-colors duration-300 sm:rounded-[28px] ${
                   featured
-                    ? "border-forest bg-forest text-cream shadow-[0_30px_60px_-36px_rgba(31,48,23,0.9)]"
-                    : "border-forest/10 bg-white/60 text-forest hover:border-matcha/35 hover:bg-sage/50"
+                    ? "border-forest bg-forest text-cream shadow-[0_30px_60px_-32px_rgba(31,48,23,0.92)]"
+                    : "border-forest/10 bg-white/75 text-forest hover:border-matcha/35 hover:bg-white"
                 }`}
               >
-                {featured && (
+                {/* Photorealistic 3D studio header visual */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-sage/50">
+                  <Image
+                    src={media.src}
+                    alt={media.alt}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    quality={84}
+                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                  />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full border border-cream/10"
+                    className="glass-sheen pointer-events-none absolute inset-0"
                   />
-                )}
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t ${
+                      featured ? "from-forest/80 to-transparent" : "from-forest/30 to-transparent"
+                    }`}
+                  />
 
-                <div className="flex items-center justify-between gap-3">
-                  <span
-                    className={`font-display text-sm tracking-[0.18em] ${
-                      featured ? "text-sage/70" : "text-matcha/60"
-                    }`}
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] sm:px-3 sm:text-[9.5px] sm:tracking-[0.16em] ${
-                      featured
-                        ? "bg-matcha-bright text-forest"
-                        : "border border-forest/15 bg-white/70 text-matcha"
-                    }`}
-                  >
-                    {item.tag}
-                  </span>
+                  <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+                    <span className="inline-flex h-7 items-center justify-center rounded-full border border-white/30 bg-forest/55 px-2.5 font-display text-xs tracking-[0.14em] text-cream backdrop-blur-md">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={`rounded-full px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] backdrop-blur-md ${
+                        featured
+                          ? "bg-matcha-bright/95 text-forest"
+                          : "border border-white/40 bg-cream/85 text-forest"
+                      }`}
+                    >
+                      {item.tag}
+                    </span>
+                  </div>
                 </div>
 
-                <h3 className="mt-4 font-display text-[1.45rem] uppercase leading-[1] tracking-tight sm:mt-7 sm:text-[1.65rem] md:text-[1.8rem]">
-                  {item.name}
-                </h3>
-                <p
-                  className={`mt-2 text-[13.5px] leading-relaxed sm:mt-3 ${
-                    featured ? "text-cream/75" : "text-forest/65"
-                  }`}
-                >
-                  {item.desc}
-                </p>
+                {/* Copy & CTA arrow */}
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <h3 className="font-display text-[1.45rem] uppercase leading-[1] tracking-tight sm:text-[1.6rem] md:text-[1.7rem]">
+                    {item.name}
+                  </h3>
+                  <p
+                    className={`mt-2.5 flex-1 text-[13.5px] leading-relaxed sm:text-[14px] ${
+                      featured ? "text-cream/75" : "text-forest/65"
+                    }`}
+                  >
+                    {item.desc}
+                  </p>
 
-                <span
-                  aria-hidden="true"
-                  className={`mt-4 flex h-8 w-8 items-center justify-center self-end rounded-full opacity-90 transition-all duration-300 md:mt-auto md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 ${
-                    featured
-                      ? "bg-matcha-bright text-forest"
-                      : "bg-matcha text-cream"
-                  }`}
-                >
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
+                  <div className="mt-5 flex items-center justify-end">
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 group-hover:scale-105 ${
+                        featured
+                          ? "bg-matcha-bright text-forest"
+                          : "bg-sage text-forest group-hover:bg-matcha group-hover:text-cream"
+                      }`}
+                    >
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </div>
               </motion.article>
             );
           })}
@@ -136,7 +182,7 @@ export function MenuStrip() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.65, ease: EASE }}
-          className="mt-5 flex flex-col items-stretch justify-between gap-4 rounded-[22px] bg-sage p-5 sm:mt-6 sm:flex-row sm:items-center sm:gap-5 sm:rounded-[26px] md:p-7"
+          className="mt-6 flex flex-col items-stretch justify-between gap-4 rounded-[22px] bg-sage p-5 sm:mt-8 sm:flex-row sm:items-center sm:gap-5 sm:rounded-[26px] md:p-7"
         >
           <p className="max-w-lg text-[13.5px] font-medium leading-relaxed text-forest/80 sm:text-sm md:text-[15px]">
             {t.menu.orderNote}
