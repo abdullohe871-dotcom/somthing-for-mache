@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { format, type Lang } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
 import { useLanguage } from "./LanguageProvider";
 import { BRANCHES, CONTACT_PHONES } from "@/lib/data";
 import { ArrowUpRight } from "./Navbar";
@@ -56,33 +56,58 @@ export function Locations() {
   const [activeId, setActiveId] = useState<string | null>(BRANCHES[0].id);
   const [nonce, setNonce] = useState(0);
   const mapWrapRef = useRef<HTMLDivElement>(null);
+  const scrollTrackRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const handleSelect = useCallback((id: string) => {
-    setActiveId(id);
-    setNonce((value) => value + 1);
+  const activeIndex = Math.max(
+    0,
+    BRANCHES.findIndex((b) => b.id === activeId),
+  );
 
-    if (typeof window === "undefined") return;
-    const wrap = mapWrapRef.current;
-    if (!wrap) return;
-    const rect = wrap.getBoundingClientRect();
-    const mobile = window.innerWidth < 1024;
-    const needsScroll = mobile
-      ? rect.top < 68 || rect.bottom > window.innerHeight - 80
-      : rect.top < 92 || rect.bottom > window.innerHeight - 8;
-    if (needsScroll) {
-      window.setTimeout(() => {
-        wrap.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 60);
-    }
+  const centerActiveCard = useCallback((id: string) => {
+    const track = scrollTrackRef.current;
+    const card = cardRefs.current[id];
+    if (!track || !card || typeof window === "undefined") return;
+    if (window.innerWidth >= 1024) return;
+    const targetLeft =
+      card.offsetLeft - (track.clientWidth - card.clientWidth) / 2;
+    track.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
   }, []);
+
+  const handleSelect = useCallback(
+    (id: string) => {
+      setActiveId(id);
+      setNonce((value) => value + 1);
+      centerActiveCard(id);
+
+      if (typeof window === "undefined") return;
+      const wrap = mapWrapRef.current;
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      const mobile = window.innerWidth < 1024;
+      const needsScroll = mobile
+        ? rect.top < 68 || rect.bottom > window.innerHeight - 80
+        : rect.top < 92 || rect.bottom > window.innerHeight - 8;
+      if (needsScroll) {
+        window.setTimeout(() => {
+          wrap.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 60);
+      }
+    },
+    [centerActiveCard],
+  );
+
+  useEffect(() => {
+    if (activeId) centerActiveCard(activeId);
+  }, [activeId, centerActiveCard]);
 
   return (
     <section
       id="locations"
       data-nav-theme="light"
-      className="grain relative overflow-hidden bg-cream py-16 sm:py-24 md:py-32"
+      className="grain relative overflow-x-clip bg-cream py-16 sm:py-24 md:py-32"
     >
-      <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-10">
+      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 sm:px-10">
         {/* Header */}
         <div className="flex flex-col justify-between gap-5 sm:gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
@@ -112,13 +137,13 @@ export function Locations() {
         </div>
 
         {/* Map first on smartphone, split list + sticky map on desktop */}
-        <div className="mt-8 grid gap-5 sm:mt-12 sm:gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-8 grid w-full min-w-0 gap-5 sm:mt-12 sm:gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Unified interactive map */}
           <div
             ref={mapWrapRef}
-            className="order-1 lg:sticky lg:top-24 lg:order-2 lg:col-span-7 lg:self-start"
+            className="order-1 min-w-0 lg:sticky lg:top-24 lg:order-2 lg:col-span-7 lg:self-start"
           >
-            <div className="h-[320px] overflow-hidden rounded-[22px] border border-forest/10 bg-sage shadow-[0_32px_70px_-48px_rgba(31,48,23,0.75)] sm:h-[430px] sm:rounded-[28px] lg:h-[660px]">
+            <div className="h-[320px] w-full overflow-hidden rounded-[22px] border border-forest/10 bg-sage shadow-[0_32px_70px_-48px_rgba(31,48,23,0.75)] sm:h-[430px] sm:rounded-[28px] lg:h-[660px]">
               <MapView
                 lang={lang}
                 t={t}
@@ -132,51 +157,34 @@ export function Locations() {
             </p>
           </div>
 
-          {/* Branch list: horizontal snap strip on mobile, scrollable column on desktop */}
-          <div className="order-2 lg:order-1 lg:col-span-5">
-            {/* Quick pill tabs on smartphone */}
-            <div className="no-scrollbar -mx-5 mb-3 flex gap-2 overflow-x-auto px-5 sm:-mx-10 sm:px-10 lg:hidden">
+          {/* Branch cards: smooth swipe carousel on mobile, scrollable column on desktop */}
+          <div className="order-2 min-w-0 lg:order-1 lg:col-span-5">
+            <div
+              ref={scrollTrackRef}
+              className="no-scrollbar branch-scroll -mx-5 flex touch-pan-x snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth overscroll-x-contain px-5 pb-3 pt-1 [webkit-overflow-scrolling:touch] sm:-mx-10 sm:px-10 lg:mx-0 lg:block lg:max-h-[660px] lg:space-y-3 lg:overflow-x-visible lg:overflow-y-auto lg:px-0 lg:pb-0 lg:pr-2 lg:pt-0"
+            >
               {BRANCHES.map((branch) => {
                 const active = branch.id === activeId;
                 return (
-                  <button
+                  <motion.button
                     key={branch.id}
+                    ref={(el) => {
+                      cardRefs.current[branch.id] = el;
+                    }}
                     type="button"
                     onClick={() => handleSelect(branch.id)}
                     aria-pressed={active}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.1em] transition-colors ${
+                    whileTap={{ scale: 0.985 }}
+                    transition={{ duration: 0.25, ease: EASE }}
+                    className={`group relative w-[82vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-[22px] border p-4 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] touch-pan-x sm:p-5 lg:w-full lg:max-w-none ${
                       active
-                        ? "border-forest bg-forest text-cream shadow-sm"
-                        : "border-forest/15 bg-white/70 text-forest/80"
-                    }`}
-                  >
-                    <span className={active ? "text-matcha-bright" : "text-matcha"}>
-                      {branch.number}
-                    </span>
-                    {branch.shortName}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:-mx-10 sm:px-10 branch-scroll lg:mx-0 lg:block lg:max-h-[660px] lg:space-y-3 lg:overflow-x-visible lg:overflow-y-auto lg:px-0 lg:pb-0 lg:pr-2">
-              {BRANCHES.map((branch) => {
-                const active = branch.id === activeId;
-                return (
-                  <button
-                    key={branch.id}
-                    type="button"
-                    onClick={() => handleSelect(branch.id)}
-                    aria-pressed={active}
-                    className={`group relative w-[84vw] max-w-[330px] shrink-0 snap-center overflow-hidden rounded-[22px] border p-4 text-left transition-all duration-300 sm:p-5 lg:w-full lg:max-w-none ${
-                      active
-                        ? "border-forest bg-forest text-cream shadow-[0_28px_50px_-32px_rgba(31,48,23,0.9)]"
-                        : "border-forest/10 bg-white/60 text-forest hover:border-matcha/45 hover:bg-white"
+                        ? "border-forest bg-forest text-cream shadow-[0_24px_48px_-28px_rgba(31,48,23,0.9)] lg:scale-100"
+                        : "border-forest/10 bg-white/70 text-forest opacity-90 hover:border-matcha/45 hover:bg-white hover:opacity-100"
                     }`}
                   >
                     <div className="flex items-start gap-3.5 sm:gap-4">
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-sm tracking-wide transition-colors sm:h-10 sm:w-10 ${
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-sm tracking-wide transition-colors duration-300 sm:h-10 sm:w-10 ${
                           active ? "bg-matcha text-cream" : "bg-sage text-matcha"
                         }`}
                       >
@@ -279,7 +287,25 @@ export function Locations() {
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
-                  </button>
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            {/* Subtle active dot indicators on smartphone */}
+            <div className="mt-2.5 flex items-center justify-center gap-1.5 lg:hidden">
+              {BRANCHES.map((branch, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={branch.id}
+                    type="button"
+                    aria-label={branch.name}
+                    onClick={() => handleSelect(branch.id)}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      isActive ? "w-6 bg-forest" : "w-1.5 bg-forest/25"
+                    }`}
+                  />
                 );
               })}
             </div>
