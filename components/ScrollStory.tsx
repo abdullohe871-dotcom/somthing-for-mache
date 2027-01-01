@@ -156,28 +156,27 @@ function StageLayer({
   progress: MotionValue<number>;
   index: number;
 }) {
-  const item = STAGE_IMAGES[index];
+  const item = STAGE_IMAGES[index] ?? STAGE_IMAGES[0];
   const center = index / 5;
-  const rangeStart = index === 0 ? -0.15 : center - 0.14;
-  const peakStart = index === 0 ? 0 : center - 0.05;
-  const peakEnd = index === 5 ? 1 : center + 0.05;
-  const rangeEnd = index === 5 ? 1.15 : center + 0.14;
+  const inputOpacity =
+    index === 0
+      ? [0, 0.06, 0.15]
+      : index === 5
+        ? [0.85, 0.94, 1]
+        : [center - 0.14, center - 0.05, center + 0.05, center + 0.14];
+  const outputOpacity =
+    index === 0 ? [1, 1, 0] : index === 5 ? [0, 1, 1] : [0, 1, 1, 0];
 
-  const opacity = useTransform(
-    progress,
-    [rangeStart, peakStart, peakEnd, rangeEnd],
-    index === 0 ? [1, 1, 1, 0] : index === 5 ? [0, 1, 1, 1] : [0, 1, 1, 0]
-  );
-  const scale = useTransform(
-    progress,
-    [rangeStart, center, rangeEnd],
-    [0.94, 1, 1.05]
-  );
-  const y = useTransform(
-    progress,
-    [rangeStart, center, rangeEnd],
-    [22, 0, -18]
-  );
+  const inputMotion =
+    index === 0 ? [0, 0.15] : index === 5 ? [0.85, 1] : [center - 0.14, center, center + 0.14];
+  const outputScale =
+    index === 0 ? [1, 1.05] : index === 5 ? [0.94, 1] : [0.94, 1, 1.05];
+  const outputY =
+    index === 0 ? [0, -18] : index === 5 ? [22, 0] : [22, 0, -18];
+
+  const opacity = useTransform(progress, inputOpacity, outputOpacity);
+  const scale = useTransform(progress, inputMotion, outputScale);
+  const y = useTransform(progress, inputMotion, outputY);
 
   return (
     <motion.div
@@ -192,7 +191,7 @@ function StageLayer({
             fill
             sizes="(min-width: 1280px) 460px, 420px"
             quality={90}
-            priority={index === 0}
+            loading={index === 0 ? "eager" : "lazy"}
             className="object-cover"
           />
           {/* Subtle glass specular highlight */}
@@ -385,7 +384,7 @@ export function ScrollStory() {
                   fill
                   sizes="(max-width: 640px) 78vw, 340px"
                   quality={90}
-                  priority
+                  loading="eager"
                   className="object-cover"
                 />
                 <div aria-hidden="true" className="glass-sheen pointer-events-none absolute inset-0" />

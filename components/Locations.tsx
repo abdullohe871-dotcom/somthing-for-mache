@@ -159,7 +159,7 @@ export function Locations() {
               })}
             </div>
 
-            <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:-mx-10 sm:px-10 lg:branch-scroll lg:mx-0 lg:block lg:max-h-[660px] lg:space-y-3 lg:overflow-x-visible lg:overflow-y-auto lg:px-0 lg:pb-0 lg:pr-2">
+            <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:-mx-10 sm:px-10 branch-scroll lg:mx-0 lg:block lg:max-h-[660px] lg:space-y-3 lg:overflow-x-visible lg:overflow-y-auto lg:px-0 lg:pb-0 lg:pr-2">
               {BRANCHES.map((branch) => {
                 const active = branch.id === activeId;
                 return (
